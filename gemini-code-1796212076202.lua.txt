@@ -1,0 +1,570 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local CoreGui = game:GetService("CoreGui")
+local UserInputService = game:GetService("UserInputService")
+
+local LocalPlayer = Players.LocalPlayer
+local TargetParent = (gethui and gethui()) or CoreGui
+
+if TargetParent:FindFirstChild("FexusAotHub") then
+    TargetParent.FexusAotHub:Destroy()
+end
+
+local State = {
+    TitanHitboxEnabled = false,
+    TitanHitboxSize = 25,
+    TitanEspEnabled = false,
+    PlayerEspEnabled = false
+}
+
+local OriginalNapeProps = {}
+local PanelSize = UDim2.new(0, 286, 0, 286)
+local PanelTweenToken = 0
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "FexusAotHub"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.IgnoreGuiInset = true
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = TargetParent
+
+local ToggleBtn = Instance.new("TextButton")
+ToggleBtn.Name = "MobileToggle"
+ToggleBtn.Size = UDim2.new(0, 48, 0, 48)
+ToggleBtn.Position = UDim2.new(0, 16, 0.3, 0)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(14, 22, 17)
+ToggleBtn.Text = "FH"
+ToggleBtn.TextColor3 = Color3.fromRGB(95, 255, 150)
+ToggleBtn.Font = Enum.Font.GothamBlack
+ToggleBtn.TextSize = 15
+ToggleBtn.AutoButtonColor = false
+ToggleBtn.Active = true
+ToggleBtn.Draggable = true
+ToggleBtn.ZIndex = 10
+ToggleBtn.Parent = ScreenGui
+
+local ToggleCorner = Instance.new("UICorner")
+ToggleCorner.CornerRadius = UDim.new(1, 0)
+ToggleCorner.Parent = ToggleBtn
+
+local ToggleStroke = Instance.new("UIStroke")
+ToggleStroke.Color = Color3.fromRGB(70, 245, 125)
+ToggleStroke.Thickness = 2
+ToggleStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+ToggleStroke.Parent = ToggleBtn
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 0, 0, 0)
+MainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+MainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+MainFrame.BackgroundColor3 = Color3.fromRGB(11, 18, 14)
+MainFrame.BorderSizePixel = 0
+MainFrame.ClipsDescendants = true
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Visible = true
+MainFrame.ZIndex = 5
+MainFrame.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 14)
+MainCorner.Parent = MainFrame
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Thickness = 2
+MainStroke.Color = Color3.fromRGB(255, 255, 255)
+MainStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+MainStroke.Parent = MainFrame
+
+local StrokeGradient = Instance.new("UIGradient")
+StrokeGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(20, 130, 58)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(140, 255, 175)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(55, 255, 125))
+})
+StrokeGradient.Parent = MainStroke
+
+local TopBar = Instance.new("Frame")
+TopBar.Name = "TopBar"
+TopBar.Size = UDim2.new(1, 0, 0, 40)
+TopBar.BackgroundColor3 = Color3.fromRGB(16, 27, 20)
+TopBar.BorderSizePixel = 0
+TopBar.ZIndex = 6
+TopBar.Parent = MainFrame
+
+local TopCorner = Instance.new("UICorner")
+TopCorner.CornerRadius = UDim.new(0, 14)
+TopCorner.Parent = TopBar
+
+local TopFix = Instance.new("Frame")
+TopFix.Size = UDim2.new(1, 0, 0, 10)
+TopFix.Position = UDim2.new(0, 0, 1, -10)
+TopFix.BackgroundColor3 = Color3.fromRGB(16, 27, 20)
+TopFix.BorderSizePixel = 0
+TopFix.ZIndex = 6
+TopFix.Parent = TopBar
+
+local AccentDot = Instance.new("Frame")
+AccentDot.Size = UDim2.new(0, 8, 0, 8)
+AccentDot.Position = UDim2.new(0, 14, 0.5, -4)
+AccentDot.BackgroundColor3 = Color3.fromRGB(70, 255, 135)
+AccentDot.BorderSizePixel = 0
+AccentDot.ZIndex = 7
+AccentDot.Parent = TopBar
+
+local DotCorner = Instance.new("UICorner")
+DotCorner.CornerRadius = UDim.new(1, 0)
+DotCorner.Parent = AccentDot
+
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Size = UDim2.new(1, -66, 1, 0)
+TitleLabel.Position = UDim2.new(0, 28, 0, 0)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Text = "FEXUS HUB | AOT VENTURE"
+TitleLabel.TextColor3 = Color3.fromRGB(225, 255, 235)
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.TextSize = 12
+TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+TitleLabel.TextTruncate = Enum.TextTruncate.AtEnd
+TitleLabel.ZIndex = 7
+TitleLabel.Parent = TopBar
+
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 26, 0, 26)
+CloseBtn.Position = UDim2.new(1, -34, 0.5, -13)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(22, 38, 28)
+CloseBtn.BorderSizePixel = 0
+CloseBtn.Text = "-"
+CloseBtn.TextColor3 = Color3.fromRGB(145, 255, 180)
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextSize = 16
+CloseBtn.AutoButtonColor = false
+CloseBtn.ZIndex = 7
+CloseBtn.Parent = TopBar
+
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(0, 8)
+CloseCorner.Parent = CloseBtn
+
+local Container = Instance.new("ScrollingFrame")
+Container.Name = "Container"
+Container.Size = UDim2.new(1, -20, 1, -50)
+Container.Position = UDim2.new(0, 10, 0, 45)
+Container.BackgroundTransparency = 1
+Container.ScrollBarThickness = 3
+Container.ScrollBarImageColor3 = Color3.fromRGB(70, 245, 125)
+Container.CanvasSize = UDim2.new(0, 0, 0, 0)
+Container.AutomaticCanvasSize = Enum.AutomaticSize.Y
+Container.ZIndex = 6
+Container.Parent = MainFrame
+
+local ListLayout = Instance.new("UIListLayout")
+ListLayout.Padding = UDim.new(0, 8)
+ListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+ListLayout.Parent = Container
+
+local function CreateAnimatedToggle(titleText, subText, order, callback)
+    local hasSub = subText and subText ~= ""
+    local cardHeight = hasSub and 50 or 40
+
+    local Card = Instance.new("Frame")
+    Card.Size = UDim2.new(1, 0, 0, cardHeight)
+    Card.BackgroundColor3 = Color3.fromRGB(16, 26, 20)
+    Card.BorderSizePixel = 0
+    Card.LayoutOrder = order
+    Card.ZIndex = 6
+    Card.Parent = Container
+
+    local CardCorner = Instance.new("UICorner")
+    CardCorner.CornerRadius = UDim.new(0, 10)
+    CardCorner.Parent = Card
+
+    local CardStroke = Instance.new("UIStroke")
+    CardStroke.Color = Color3.fromRGB(28, 66, 40)
+    CardStroke.Thickness = 1
+    CardStroke.Parent = Card
+
+    local Title = Instance.new("TextLabel")
+    Title.Size = UDim2.new(1, -72, 0, 20)
+    Title.Position = UDim2.new(0, 12, 0, hasSub and 7 or 10)
+    Title.BackgroundTransparency = 1
+    Title.Text = titleText
+    Title.TextColor3 = Color3.fromRGB(235, 255, 242)
+    Title.Font = Enum.Font.GothamBold
+    Title.TextSize = 12
+    Title.TextXAlignment = Enum.TextXAlignment.Left
+    Title.TextTruncate = Enum.TextTruncate.AtEnd
+    Title.ZIndex = 7
+    Title.Parent = Card
+
+    if hasSub then
+        local Sub = Instance.new("TextLabel")
+        Sub.Size = UDim2.new(1, -72, 0, 16)
+        Sub.Position = UDim2.new(0, 12, 0, 27)
+        Sub.BackgroundTransparency = 1
+        Sub.Text = subText
+        Sub.TextColor3 = Color3.fromRGB(125, 195, 145)
+        Sub.Font = Enum.Font.Gotham
+        Sub.TextSize = 10
+        Sub.TextXAlignment = Enum.TextXAlignment.Left
+        Sub.TextTruncate = Enum.TextTruncate.AtEnd
+        Sub.ZIndex = 7
+        Sub.Parent = Card
+    end
+
+    local SwitchBg = Instance.new("TextButton")
+    SwitchBg.Size = UDim2.new(0, 46, 0, 24)
+    SwitchBg.Position = UDim2.new(1, -56, 0.5, -12)
+    SwitchBg.BackgroundColor3 = Color3.fromRGB(24, 48, 32)
+    SwitchBg.BorderSizePixel = 0
+    SwitchBg.Text = ""
+    SwitchBg.AutoButtonColor = false
+    SwitchBg.ZIndex = 7
+    SwitchBg.Parent = Card
+
+    local SwitchCorner = Instance.new("UICorner")
+    SwitchCorner.CornerRadius = UDim.new(1, 0)
+    SwitchCorner.Parent = SwitchBg
+
+    local Knob = Instance.new("Frame")
+    Knob.Size = UDim2.new(0, 18, 0, 18)
+    Knob.Position = UDim2.new(0, 3, 0.5, -9)
+    Knob.BackgroundColor3 = Color3.fromRGB(150, 210, 168)
+    Knob.BorderSizePixel = 0
+    Knob.ZIndex = 8
+    Knob.Parent = SwitchBg
+
+    local KnobCorner = Instance.new("UICorner")
+    KnobCorner.CornerRadius = UDim.new(1, 0)
+    KnobCorner.Parent = Knob
+
+    local enabled = false
+    local tweenInfo = TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+    local colorInfo = TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+
+    SwitchBg.MouseButton1Click:Connect(function()
+        enabled = not enabled
+        if enabled then
+            TweenService:Create(SwitchBg, colorInfo, {BackgroundColor3 = Color3.fromRGB(55, 235, 120)}):Play()
+            TweenService:Create(Knob, tweenInfo, {Position = UDim2.new(1, -21, 0.5, -9), BackgroundColor3 = Color3.fromRGB(255, 255, 255)}):Play()
+            TweenService:Create(CardStroke, colorInfo, {Color = Color3.fromRGB(120, 255, 165)}):Play()
+            TweenService:Create(Card, colorInfo, {BackgroundColor3 = Color3.fromRGB(19, 38, 26)}):Play()
+        else
+            TweenService:Create(SwitchBg, colorInfo, {BackgroundColor3 = Color3.fromRGB(24, 48, 32)}):Play()
+            TweenService:Create(Knob, tweenInfo, {Position = UDim2.new(0, 3, 0.5, -9), BackgroundColor3 = Color3.fromRGB(150, 210, 168)}):Play()
+            TweenService:Create(CardStroke, colorInfo, {Color = Color3.fromRGB(28, 66, 40)}):Play()
+            TweenService:Create(Card, colorInfo, {BackgroundColor3 = Color3.fromRGB(16, 26, 20)}):Play()
+        end
+        callback(enabled)
+    end)
+end
+
+local function CreateSlider(titleText, minVal, maxVal, defaultVal, order, callback)
+    local Card = Instance.new("Frame")
+    Card.Size = UDim2.new(1, 0, 0, 52)
+    Card.BackgroundColor3 = Color3.fromRGB(16, 26, 20)
+    Card.BorderSizePixel = 0
+    Card.LayoutOrder = order
+    Card.ZIndex = 6
+    Card.Parent = Container
+
+    local CardCorner = Instance.new("UICorner")
+    CardCorner.CornerRadius = UDim.new(0, 10)
+    CardCorner.Parent = Card
+
+    local CardStroke = Instance.new("UIStroke")
+    CardStroke.Color = Color3.fromRGB(28, 66, 40)
+    CardStroke.Thickness = 1
+    CardStroke.Parent = Card
+
+    local Title = Instance.new("TextLabel")
+    Title.Size = UDim2.new(0.65, 0, 0, 20)
+    Title.Position = UDim2.new(0, 12, 0, 6)
+    Title.BackgroundTransparency = 1
+    Title.Text = titleText
+    Title.TextColor3 = Color3.fromRGB(235, 255, 242)
+    Title.Font = Enum.Font.GothamBold
+    Title.TextSize = 12
+    Title.TextXAlignment = Enum.TextXAlignment.Left
+    Title.TextTruncate = Enum.TextTruncate.AtEnd
+    Title.ZIndex = 7
+    Title.Parent = Card
+
+    local ValueLabel = Instance.new("TextLabel")
+    ValueLabel.Size = UDim2.new(0.35, -12, 0, 20)
+    ValueLabel.Position = UDim2.new(0.65, 0, 0, 6)
+    ValueLabel.BackgroundTransparency = 1
+    ValueLabel.Text = tostring(defaultVal)
+    ValueLabel.TextColor3 = Color3.fromRGB(130, 255, 170)
+    ValueLabel.Font = Enum.Font.GothamBold
+    ValueLabel.TextSize = 12
+    ValueLabel.TextXAlignment = Enum.TextXAlignment.Right
+    ValueLabel.ZIndex = 7
+    ValueLabel.Parent = Card
+
+    local Track = Instance.new("TextButton")
+    Track.Size = UDim2.new(1, -24, 0, 8)
+    Track.Position = UDim2.new(0, 12, 0, 32)
+    Track.BackgroundColor3 = Color3.fromRGB(24, 48, 32)
+    Track.BorderSizePixel = 0
+    Track.Text = ""
+    Track.AutoButtonColor = false
+    Track.ZIndex = 7
+    Track.Parent = Card
+
+    local TrackCorner = Instance.new("UICorner")
+    TrackCorner.CornerRadius = UDim.new(1, 0)
+    TrackCorner.Parent = Track
+
+    local Fill = Instance.new("Frame")
+    Fill.Size = UDim2.new((defaultVal - minVal) / (maxVal - minVal), 0, 1, 0)
+    Fill.BackgroundColor3 = Color3.fromRGB(70, 250, 130)
+    Fill.BorderSizePixel = 0
+    Fill.ZIndex = 8
+    Fill.Parent = Track
+
+    local FillCorner = Instance.new("UICorner")
+    FillCorner.CornerRadius = UDim.new(1, 0)
+    FillCorner.Parent = Fill
+
+    local dragging = false
+    local function UpdateSlider(input)
+        local relX = math.clamp((input.Position.X - Track.AbsolutePosition.X) / Track.AbsoluteSize.X, 0, 1)
+        local val = math.floor(minVal + (maxVal - minVal) * relX)
+        Fill.Size = UDim2.new(relX, 0, 1, 0)
+        ValueLabel.Text = tostring(val)
+        callback(val)
+    end
+
+    Track.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            UpdateSlider(input)
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            UpdateSlider(input)
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end)
+end
+
+local function RestoreNape(napePart)
+    local saved = OriginalNapeProps[napePart]
+    if saved and napePart and napePart.Parent then
+        pcall(function()
+            napePart.Size = saved.Size
+            napePart.Transparency = saved.Transparency
+            napePart.Material = saved.Material
+            napePart.Color = saved.Color
+            napePart.CanCollide = saved.CanCollide
+            napePart.Massless = saved.Massless
+        end)
+    end
+    local box = napePart and napePart:FindFirstChild("FexusHitboxBox")
+    if box then
+        box:Destroy()
+    end
+end
+
+local function UpdateTitans()
+    local titansFolder = workspace:FindFirstChild("Titans")
+    local aliveFolder = titansFolder and titansFolder:FindFirstChild("Alive")
+    if not aliveFolder then return end
+
+    for _, titanModel in ipairs(aliveFolder:GetChildren()) do
+        if titanModel:IsA("Model") then
+            local esp = titanModel:FindFirstChild("FexusTitanESP")
+            if State.TitanEspEnabled then
+                if not esp then
+                    esp = Instance.new("Highlight")
+                    esp.Name = "FexusTitanESP"
+                    esp.FillColor = Color3.fromRGB(65, 240, 125)
+                    esp.OutlineColor = Color3.fromRGB(200, 255, 220)
+                    esp.FillTransparency = 0.55
+                    esp.OutlineTransparency = 0
+                    esp.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                    esp.Adornee = titanModel
+                    esp.Parent = titanModel
+                end
+            else
+                if esp then
+                    esp:Destroy()
+                end
+            end
+
+            local hitboxesFolder = titanModel:FindFirstChild("Hitboxes")
+            local napePart = hitboxesFolder and hitboxesFolder:FindFirstChild("Nape")
+            if napePart and napePart:IsA("BasePart") then
+                if not OriginalNapeProps[napePart] then
+                    OriginalNapeProps[napePart] = {
+                        Size = napePart.Size,
+                        Transparency = napePart.Transparency,
+                        Material = napePart.Material,
+                        Color = napePart.Color,
+                        CanCollide = napePart.CanCollide,
+                        Massless = napePart.Massless
+                    }
+                end
+
+                if State.TitanHitboxEnabled then
+                    local targetSize = Vector3.new(State.TitanHitboxSize, State.TitanHitboxSize, State.TitanHitboxSize)
+                    pcall(function()
+                        if napePart.Size ~= targetSize then
+                            napePart.Size = targetSize
+                        end
+                        napePart.Transparency = 0.45
+                        napePart.Color = Color3.fromRGB(70, 250, 130)
+                        napePart.Material = Enum.Material.ForceField
+                        napePart.CanCollide = false
+                        napePart.Massless = true
+                    end)
+
+                    local box = napePart:FindFirstChild("FexusHitboxBox")
+                    if not box then
+                        box = Instance.new("SelectionBox")
+                        box.Name = "FexusHitboxBox"
+                        box.Color3 = Color3.fromRGB(140, 255, 175)
+                        box.LineThickness = 0.06
+                        box.SurfaceTransparency = 0.78
+                        box.SurfaceColor3 = Color3.fromRGB(65, 240, 125)
+                        box.Adornee = napePart
+                        box.Parent = napePart
+                    end
+                else
+                    RestoreNape(napePart)
+                end
+            end
+        end
+    end
+end
+
+local function SetPlayerEspForCharacter(plr, char, enabled)
+    if not char then return end
+    local highlight = char:FindFirstChild("FexusPlayerHighlight")
+    local head = char:FindFirstChild("Head")
+    local billboard = head and head:FindFirstChild("FexusPlayerTag")
+
+    if enabled then
+        if not highlight then
+            highlight = Instance.new("Highlight")
+            highlight.Name = "FexusPlayerHighlight"
+            highlight.FillColor = Color3.fromRGB(85, 255, 140)
+            highlight.OutlineColor = Color3.fromRGB(210, 255, 225)
+            highlight.FillTransparency = 0.6
+            highlight.OutlineTransparency = 0
+            highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+            highlight.Adornee = char
+            highlight.Parent = char
+        end
+
+        if head and head:IsA("BasePart") and not billboard then
+            billboard = Instance.new("BillboardGui")
+            billboard.Name = "FexusPlayerTag"
+            billboard.Adornee = head
+            billboard.Size = UDim2.new(0, 140, 0, 22)
+            billboard.StudsOffset = Vector3.new(0, 2.2, 0)
+            billboard.AlwaysOnTop = true
+            billboard.Parent = head
+
+            local nameLabel = Instance.new("TextLabel")
+            nameLabel.Size = UDim2.new(1, 0, 1, 0)
+            nameLabel.BackgroundTransparency = 1
+            nameLabel.Text = plr.DisplayName ~= "" and (plr.DisplayName .. " (" .. plr.Name .. ")") or plr.Name
+            nameLabel.TextColor3 = Color3.fromRGB(160, 255, 185)
+            nameLabel.TextStrokeColor3 = Color3.fromRGB(10, 35, 18)
+            nameLabel.TextStrokeTransparency = 0.1
+            nameLabel.Font = Enum.Font.GothamBold
+            nameLabel.TextSize = 13
+            nameLabel.Parent = billboard
+        end
+    else
+        if highlight then
+            highlight:Destroy()
+        end
+        if billboard then
+            billboard:Destroy()
+        end
+    end
+end
+
+local function UpdatePlayers()
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer then
+            SetPlayerEspForCharacter(plr, plr.Character, State.PlayerEspEnabled)
+        end
+    end
+end
+
+CreateAnimatedToggle("Nape Hitbox Expander", "Expander Hitbox Titan", 1, function(val)
+    State.TitanHitboxEnabled = val
+    UpdateTitans()
+end)
+
+CreateSlider("Nape Hitbox Size", 5, 110, 25, 2, function(val)
+    State.TitanHitboxSize = val
+end)
+
+CreateAnimatedToggle("Titan ESP", "", 3, function(val)
+    State.TitanEspEnabled = val
+    UpdateTitans()
+end)
+
+CreateAnimatedToggle("Player ESP", "", 4, function(val)
+    State.PlayerEspEnabled = val
+    UpdatePlayers()
+end)
+
+local uiOpen = true
+local function SetPanelState(open)
+    uiOpen = open
+    PanelTweenToken += 1
+    local currentToken = PanelTweenToken
+    if open then
+        MainFrame.Visible = true
+        TweenService:Create(MainFrame, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+            Size = PanelSize
+        }):Play()
+    else
+        local closeTween = TweenService:Create(MainFrame, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+            Size = UDim2.new(0, 0, 0, 0)
+        })
+        closeTween:Play()
+        closeTween.Completed:Connect(function()
+            if not uiOpen and PanelTweenToken == currentToken then
+                MainFrame.Visible = false
+            end
+        end)
+    end
+end
+
+SetPanelState(true)
+
+ToggleBtn.MouseButton1Click:Connect(function()
+    SetPanelState(not uiOpen)
+end)
+
+CloseBtn.MouseButton1Click:Connect(function()
+    SetPanelState(false)
+end)
+
+local rot = 0
+RunService.RenderStepped:Connect(function(dt)
+    rot = (rot + dt * 95) % 360
+    StrokeGradient.Rotation = rot
+    if State.TitanHitboxEnabled or State.TitanEspEnabled then
+        UpdateTitans()
+    end
+    if State.PlayerEspEnabled then
+        UpdatePlayers()
+    end
+end)
